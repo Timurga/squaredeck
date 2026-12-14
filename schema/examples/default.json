@@ -1,0 +1,107 @@
+{
+  "$schema": "../layout.schema.json",
+  "version": 1,
+  "screen": { "width": 480, "height": 480 },
+  "theme": {
+    "background": "#0B0F14",
+    "foreground": "#E6EDF3",
+    "accent": "#4CC2FF",
+    "muted": "#7D8590"
+  },
+  "pages": [
+    {
+      "id": "stats",
+      "title": "Stats",
+      "widgets": [
+        {
+          "id": "cpuTemp", "type": "arc", "x": 24, "y": 16, "w": 208, "h": 208,
+          "bind": "cpu.temp", "min": 20, "max": 100, "unit": "°C", "title": "CPU",
+          "thresholds": [{ "at": 75, "color": "#FFB020" }, { "at": 90, "color": "#FF4D4F" }]
+        },
+        {
+          "id": "gpuTemp", "type": "arc", "x": 248, "y": 16, "w": 208, "h": 208,
+          "bind": "gpu.temp", "min": 20, "max": 100, "unit": "°C", "title": "GPU",
+          "thresholds": [{ "at": 75, "color": "#FFB020" }, { "at": 90, "color": "#FF4D4F" }]
+        },
+        {
+          "id": "cpuClock", "type": "value", "x": 24, "y": 232, "w": 208, "h": 40,
+          "bind": "cpu.clock", "unit": "MHz", "title": "CPU clock", "decimals": 0
+        },
+        {
+          "id": "gpuClock", "type": "value", "x": 248, "y": 232, "w": 208, "h": 40,
+          "bind": "gpu.clock", "unit": "MHz", "title": "GPU clock", "decimals": 0
+        },
+        {
+          "id": "gpuLoad", "type": "bar", "x": 24, "y": 288, "w": 432, "h": 28,
+          "bind": "gpu.load", "min": 0, "max": 100, "title": "GPU load"
+        },
+        {
+          "id": "cpuFan", "type": "value", "x": 24, "y": 332, "w": 208, "h": 40,
+          "bind": "fan.cpu.rpm", "unit": "RPM", "title": "CPU fan", "decimals": 0
+        },
+        {
+          "id": "gpuFan", "type": "value", "x": 248, "y": 332, "w": 208, "h": 40,
+          "bind": "fan.gpu.rpm", "unit": "RPM", "title": "GPU fan", "decimals": 0
+        },
+        {
+          "id": "mouseBattery", "type": "value", "x": 24, "y": 388, "w": 208, "h": 40,
+          "bind": "battery.mouse", "unit": "%", "title": "Mouse", "decimals": 0,
+          "thresholds": [{ "at": 0, "color": "#FF4D4F" }, { "at": 20, "color": "#E6EDF3" }]
+        },
+        {
+          "id": "headsetBattery", "type": "value", "x": 248, "y": 388, "w": 208, "h": 40,
+          "bind": "battery.headset", "unit": "%", "title": "Headset", "decimals": 0,
+          "thresholds": [{ "at": 0, "color": "#FF4D4F" }, { "at": 20, "color": "#E6EDF3" }]
+        },
+        {
+          "id": "clock", "type": "clock", "x": 24, "y": 440, "w": 432, "h": 32,
+          "date": true, "style": { "align": "center", "color": "#7D8590" }
+        }
+      ]
+    },
+    {
+      "id": "launch",
+      "title": "Launch",
+      "widgets": [
+        {
+          "id": "cs2", "type": "button", "x": 12, "y": 12, "w": 144, "h": 144,
+          "text": "CS2", "action": { "type": "run", "target": "steam://rungameid/730" }
+        },
+        {
+          "id": "steam", "type": "button", "x": 168, "y": 12, "w": 144, "h": 144,
+          "text": "Steam", "action": { "type": "run", "target": "steam://open/main" }
+        },
+        {
+          "id": "obs", "type": "button", "x": 324, "y": 12, "w": 144, "h": 144,
+          "text": "OBS",
+          "action": { "type": "run", "target": "C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe" }
+        },
+        {
+          "id": "playPause", "type": "button", "x": 12, "y": 168, "w": 144, "h": 144,
+          "text": "Play / Pause", "action": { "type": "media", "key": "play_pause" }
+        },
+        {
+          "id": "volumeDown", "type": "button", "x": 168, "y": 168, "w": 144, "h": 144,
+          "text": "Vol -", "action": { "type": "media", "key": "volume_down" }
+        },
+        {
+          "id": "volumeUp", "type": "button", "x": 324, "y": 168, "w": 144, "h": 144,
+          "text": "Vol +", "action": { "type": "media", "key": "volume_up" }
+        },
+        {
+          "id": "micMute", "type": "button", "x": 12, "y": 324, "w": 144, "h": 144,
+          "text": "Mute mic", "action": { "type": "hotkey", "keys": "ctrl+shift+m" }
+        },
+        {
+          "id": "screenshot", "type": "button", "x": 168, "y": 324, "w": 144, "h": 144,
+          "text": "Screenshot", "action": { "type": "hotkey", "keys": "win+shift+s" }
+        },
+        {
+          "id": "backToStats", "type": "button", "x": 324, "y": 324, "w": 144, "h": 144,
+          "text": "Stats", "action": { "type": "page", "page": "stats" },
+          "style": { "background": "#161B22" }
+        }
+      ]
+    }
+  ]
+}

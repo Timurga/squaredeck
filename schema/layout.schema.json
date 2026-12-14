@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Timurga/squaredeck/main/schema/layout.schema.json",
+  "title": "squaredeck layout",
+  "description": "Describes everything the device draws: pages, widgets, what data each widget shows and what each button does. The editor writes this file; the firmware reads it. Rules JSON Schema cannot express (unique ids, widgets inside the screen, links between pages) are checked by the app; see docs/layout.md.",
+  "type": "object",
+  "required": ["version", "pages"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": {
+      "description": "Format version. Only 1 exists today.",
+      "const": 1
+    },
+    "screen": {
+      "description": "Screen size in pixels. Defaults to the Guition ESP32-S3-4848S040 (480 x 480).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 64, "maximum": 1024 },
+        "height": { "type": "integer", "minimum": 64, "maximum": 1024 }
+      }
+    },
+    "theme": { "$ref": "#/$defs/theme" },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/page" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,31}$"
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "dataKey": {
+      "description": "Name of a value sent by the PC, such as cpu.temp or battery.mouse. See docs/data-keys.md.",
+      "type": "string",
+      "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+      "maxLength": 64
+    },
+    "asset": {
+      "description": "File name of an image in the layout's assets folder.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}\\.(png|jpg|jpeg)$"
+    },
+    "fontSize": {
+      "description": "Only the sizes compiled into the firmware are allowed.",
+      "enum": [14, 18, 24, 32, 48]
+    },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": { "$ref": "#/$defs/color" },
+        "foreground": { "$ref": "#/$defs/color" },
+        "accent": { "$ref": "#/$defs/color" },
+        "muted": { "$ref": "#/$defs/color" }
+      }
+    },
+    "style": {
+      "description": "Overrides the theme for one widget.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "color": { "$ref": "#/$defs/color" },
+        "background": { "$ref": "#/$defs/color" },
+        "border": { "$ref": "#/$defs/color" },
+        "radius": { "type": "integer", "minimum": 0, "maximum": 512 },
+        "fontSize": { "$ref": "#/$defs/fontSize" },
+        "align": { "enum": ["left", "center", "right"] }
+      }
+    },
+    "threshold": {
+      "description": "From this value upwards the widget is drawn in this colour.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "color"],
+      "properties": {
+        "at": { "type": "number" },
+        "color": { "$ref": "#/$defs/color" }
+      }
+    },
+    "thresholds": {
+      "type": "array",
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/threshold" }
+    },
+    "action": {
+      "description": "What happens on a tap. The device switches pages itself; every other action is carried out by the app on the PC.",
+      "type": "object",
+      "properties": { "type": { "enum": ["run", "hotkey", "media", "page", "event"] } },
+      "required": ["type"],
+      "oneOf": [
+        {
+          "properties": {
+            "type": { "const": "run" },
+            "target": {
+              "description": "Program, file or URL to open, e.g. steam://rungameid/730 or C:\\\\Program Files\\\\obs-studio\\\\bin\\\\64bit\\\\obs64.exe.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "args": { "type": "string", "maxLength": 512 }
+          },
+          "required": ["type", "target"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "hotkey" },
+            "keys": {
+              "description": "Key combination, e.g. ctrl+shift+m.",
+              "type": "string",
+              "pattern": "^[a-z0-9]+(\\+[a-z0-9]+)*$",
+              "maxLength": 64
+            }
+          },
+          "required": ["type", "keys"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "media" },
+            "key": { "enum": ["play_pause", "next", "previous", "volume_up", "volume_down", "mute"] }
+          },
+          "required": ["type", "key"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "page" },
+            "page": { "$ref": "#/$defs/id" }
+          },
+          "required": ["type", "page"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "type": { "const": "event" },
+            "name": {
+              "description": "Forwarded to plugins as is.",
+              "$ref": "#/$defs/dataKey"
+            }
+          },
+          "required": ["type", "name"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "widgets"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "maxLength": 64 },
+        "background": { "$ref": "#/$defs/color" },
+        "widgets": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/widget" }
+        }
+      }
+    },
+    "widget": {
+      "type": "object",
+      "required": ["id", "type", "x", "y", "w", "h"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["label", "value", "arc", "bar", "chart", "button", "image", "clock"] },
+        "x": { "type": "integer", "minimum": 0 },
+        "y": { "type": "integer", "minimum": 0 },
+        "w": { "type": "integer", "minimum": 1 },
+        "h": { "type": "integer", "minimum": 1 },
+        "style": { "$ref": "#/$defs/style" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "label" } } },
+          "then": {
+            "required": ["text"],
+            "properties": {
+              "text": { "type": "string", "maxLength": 256 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "value" } } },
+          "then": {
+            "required": ["bind"],
+            "properties": {
+              "bind": { "$ref": "#/$defs/dataKey" },
+              "title": { "type": "string", "maxLength": 64 },
+              "unit": { "type": "string", "maxLength": 16 },
+              "decimals": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "thresholds": { "$ref": "#/$defs/thresholds" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "arc" } } },
+          "then": {
+            "required": ["bind", "min", "max"],
+            "properties": {
+              "bind": { "$ref": "#/$defs/dataKey" },
+              "min": { "type": "number" },
+              "max": { "type": "number" },
+              "title": { "type": "string", "maxLength": 64 },
+              "unit": { "type": "string", "maxLength": 16 },
+              "decimals": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "thresholds": { "$ref": "#/$defs/thresholds" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "bar" } } },
+          "then": {
+            "required": ["bind", "min", "max"],
+            "properties": {
+              "bind": { "$ref": "#/$defs/dataKey" },
+              "min": { "type": "number" },
+              "max": { "type": "number" },
+              "title": { "type": "string", "maxLength": 64 },
+              "vertical": { "type": "boolean" },
+              "thresholds": { "$ref": "#/$defs/thresholds" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "chart" } } },
+          "then": {
+            "required": ["bind", "min", "max"],
+            "properties": {
+              "bind": { "$ref": "#/$defs/dataKey" },
+              "min": { "type": "number" },
+              "max": { "type": "number" },
+              "title": { "type": "string", "maxLength": 64 },
+              "points": {
+                "description": "How many recent values to keep. One value arrives per second.",
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 240
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "button" } } },
+          "then": {
+            "required": ["action"],
+            "anyOf": [{ "required": ["text"] }, { "required": ["icon"] }],
+            "properties": {
+              "text": { "type": "string", "maxLength": 64 },
+              "icon": { "$ref": "#/$defs/asset" },
+              "action": { "$ref": "#/$defs/action" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "image" } } },
+          "then": {
+            "required": ["src"],
+            "properties": {
+              "src": { "$ref": "#/$defs/asset" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "clock" } } },
+          "then": {
+            "properties": {
+              "seconds": { "type": "boolean" },
+              "date": { "type": "boolean" }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}
