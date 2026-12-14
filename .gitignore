@@ -8,6 +8,8 @@ Thumbs.db
 app/build/bin/
 app/frontend/node_modules/
 app/frontend/dist/
+app/frontend/wailsjs/
+app/frontend/package.json.md5
 *.exe
 *.test
 *.out

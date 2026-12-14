@@ -1,0 +1,16 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "squaredeck",
+  "outputfilename": "squaredeck",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "info": {
+    "companyName": "squaredeck",
+    "productName": "squaredeck",
+    "productVersion": "0.1.0",
+    "copyright": "Copyright (c) 2026 Timurga. MIT License.",
+    "comments": "Visual editor for the squaredeck ESP32 desk screen"
+  }
+}

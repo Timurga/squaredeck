@@ -54,8 +54,8 @@ var widgetFields = map[WidgetType][]string{
 
 // Problem is one thing wrong with a layout, with the JSON path where it is.
 type Problem struct {
-	Path    string
-	Message string
+	Path    string `json:"path"`
+	Message string `json:"message"`
 }
 
 func (p Problem) String() string { return p.Path + ": " + p.Message }
