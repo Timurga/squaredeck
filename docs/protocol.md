@@ -5,6 +5,11 @@ PC as a serial port (USB CDC; no driver needed on Windows 10/11). Every message
 is one JSON object on one line, ended by `\n`, UTF-8. Lines longer than 128 KB
 are dropped.
 
+Boards whose USB port goes through a USB-to-UART chip (such as the CH340) run
+the link at 921 600 baud; with the ESP32-S3's own USB the rate is ignored. The
+app keeps RTS low when it opens the port, because on ESP32 boards RTS drives
+the reset line and would restart the screen.
+
 The device never runs programs or knows about Windows: it draws the layout,
 reports taps, and switches pages. Everything else happens on the PC, so the
 same device works with any OS the app runs on.
@@ -14,7 +19,7 @@ same device works with any OS the app runs on.
 | `t` | Fields | Answer | When |
 | --- | --- | --- | --- |
 | `hello` | `proto` | `hello` | on connect |
-| `layout` | `seq`, `layout` (the whole layout.json object) | `ack` / `err` | the user presses "Send to device" |
+| `layout` | `seq`, `layout` (the whole layout.json object) | `ack` / `err` | the user presses "Send to screen" |
 | `asset_begin` | `seq`, `name`, `size`, `crc32` | `ack` / `err` | before each new or changed image |
 | `asset_chunk` | `seq`, `name`, `off`, `data` (base64, up to 4 KB raw) | `ack` / `err` | until the image is sent |
 | `asset_end` | `seq`, `name` | `ack` / `err` (CRC checked) | after the last chunk |

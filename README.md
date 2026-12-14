@@ -7,8 +7,11 @@ no firmware rebuild.
 
 [Русская версия](README.ru.md)
 
-> **Status: early work in progress.** The layout format and the PC ↔ device
-> protocol are drafted; firmware and app are next. See the [roadmap](#roadmap).
+> **Status: early work in progress.** The layout format, the PC ↔ device
+> protocol and the visual editor are done; the firmware is next, so "Send to
+> screen" has nothing to talk to yet. See the [roadmap](#roadmap).
+
+![The squaredeck editor with the stats page open](docs/images/editor.png)
 
 ## What it does
 
@@ -70,15 +73,25 @@ docs/        format, protocol, build guide
 - [x] **1. Foundation:** layout format and schema, protocol, repository layout
 - [ ] **2. Firmware:** draw pages from `layout.json`, built-in widgets, data in, taps out
 - [ ] **3. Agent:** USB link, hardware sensors, batteries, launching apps, tray icon
-- [ ] **4. Editor:** 480 × 480 canvas, drag and drop, properties, pages, data bindings, "Send to device"
+- [x] **4. Editor:** 480 × 480 canvas, drag and drop, properties, pages, data bindings, "Send to screen"
 - [ ] **5. Extensibility:** data plugins, widget templates, custom C++ widget example
 - [ ] **6. Release:** build guide with photos, flash from the browser, automatic releases
 
 ## Development
 
 ```sh
-cd app && go test ./...
+# Go: layout format, USB protocol, editor back end
+cd app && go test ./internal/...
+
+# Editor front end (Svelte)
+cd app/frontend && npm ci && npm run check && npm test
+
+# The desktop app, with live reload (needs the Wails CLI)
+cd app && wails dev
 ```
+
+Every pull request also builds `squaredeck.exe` for Windows; download it from
+the run's artifacts. Details in [app/README.md](app/README.md).
 
 ## License
 
